@@ -108,11 +108,23 @@ RiskModelFMFM2025 <- R6::R6Class(
     #' @description Specific validation for the 2025 model.
     #' @inheritParams RiskModel
     validate = function(pregnancy) {
-      assertNumber(pregnancy$get("ga")*7, lower = 56, upper = 99, .var.name = "Gestational age in days")
-      assertNumber(pregnancy$get("biophysical_ga")*7, na.ok = TRUE, null.ok = TRUE, lower = 56, upper = 99, .var.name = "Gestational age at biophysical examination in days")
-      assertNumber(pregnancy$get("biochemical_ga")*7, na.ok = TRUE, null.ok = TRUE, lower = 56, upper = 99, .var.name = "Gestational age at biochemical examination in days")
+      id <- pregnancy$get("id")
 
-      assertNumber(pregnancy$get("map"),  na.ok = FALSE, .var.name = "Provided MAP measurements")
+      assertNumber(
+        pregnancy$get("ga") * 7,
+        lower = 56, upper = 99,
+        .var.name = sprintf("Pregnancy %s: Gestational age in days", id)
+      )
+      assertNumber(
+        pregnancy$get("biophysical_ga") * 7,
+        na.ok = TRUE, null.ok = TRUE, lower = 56, upper = 99,
+        .var.name = sprintf("Pregnancy %s: Gestational age at biophysical examination in days", id)
+      )
+      assertNumber(
+        pregnancy$get("biochemical_ga") * 7,
+        na.ok = TRUE, null.ok = TRUE, lower = 56, upper = 99,
+        .var.name = sprintf("Pregnancy %s: Gestational age at biochemical examination in days", id)
+      )
     },
 
     #' @description Inherits CRL conversion from \code{RiskModel}.

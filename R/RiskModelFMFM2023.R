@@ -145,21 +145,32 @@ RiskModelFMFM2023 <- R6::R6Class(
     #' @description Specific validation for the 2023 model (GA 77-99 days).
     #' @inheritParams RiskModel
     validate = function(pregnancy) {
-      assertNumber(pregnancy$get("ga")*7, lower = 77, upper = 99, .var.name = "Gestational age in days")
-      assertNumber(pregnancy$get("biophysical_ga")*7, na.ok = TRUE, null.ok = TRUE, lower = 77, upper = 99, .var.name = "Gestational age at biophysical examination in days")
-      assertNumber(pregnancy$get("biochemical_ga")*7, na.ok = TRUE, null.ok = TRUE, lower = 77, upper = 99, .var.name = "Gestational age at biochemical examination in days")
+      id <- pregnancy$get("id")
+
+      assertNumber(
+        pregnancy$get("ga") * 7,
+        lower = 77, upper = 99,
+        .var.name = sprintf("Pregnancy %s: Gestational age in days", id)
+      )
+      assertNumber(
+        pregnancy$get("biophysical_ga") * 7,
+        na.ok = TRUE, null.ok = TRUE, lower = 77, upper = 99,
+        .var.name = sprintf("Pregnancy %s: Gestational age at biophysical examination in days", id)
+      )
+      assertNumber(
+        pregnancy$get("biochemical_ga") * 7,
+        na.ok = TRUE, null.ok = TRUE, lower = 77, upper = 99,
+        .var.name = sprintf("Pregnancy %s: Gestational age at biochemical examination in days", id)
+      )
     },
 
     #' @description Inherits CRL conversion from \code{RiskModel}.
     #' @inheritParams RiskModel
     get_ga_from_crl = function(crl = NA) {
-      if ( is.na(pregnancy$get("crl")) || is.na(crl) ) {
+      if ( is.na(crl) ) {
         stop("CRL not provided.")
       }
-      if ( is.na(crl) ) {
-        crl <- pregnancy$get("crl")
-      }
-      ga <- 23.73 + 8.052 * sqrt(1.037*crl)
+      ga <- floor(23.73 + 8.052 * sqrt(1.037*crl))/7
       return(ga)
     },
 
